@@ -1,0 +1,10 @@
+# CONFIG 1: which tables should sync. This file is the single source of truth.
+# true = sync enabled, false = sync disabled. Names are case-sensitive.
+# Tables not listed here are left untouched.
+connections:
+  - id: viii_iii
+    name: azure_sql_db        # label for readable logs only
+    schemas:
+      dbo:
+        customer: false
+        material: false

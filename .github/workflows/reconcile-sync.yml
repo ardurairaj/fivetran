@@ -1,0 +1,60 @@
+# CONFIG 1: enable/disable table sync from config/sync-state.yml
+#   Pull request -> read-only plan (shows what would change)
+#   Merge to main -> apply (the write key lives in the "fivetran-sync" environment)
+#
+# Secrets to create (Settings > Secrets and variables > Actions):
+#   Repository secrets:   FIVETRAN_RO_API_KEY, FIVETRAN_RO_API_SECRET   (read-only key, for the plan)
+#   Environment secrets:  FIVETRAN_API_KEY, FIVETRAN_API_SECRET          (write key, in "fivetran-sync")
+name: Reconcile table sync state
+
+on:
+  pull_request:
+    paths: ["config/sync-state.yml", "scripts/**", "tests/**"]
+  push:
+    branches: [main]
+    paths: ["config/sync-state.yml", "scripts/**"]
+
+concurrency:
+  group: fivetran-sync-state
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  tests:                    # offline tests, no Fivetran access and no secrets
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+
+  plan:                     # read-only
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - run: python scripts/reconcile_sync.py
+        env:
+          FIVETRAN_API_KEY: ${{ secrets.FIVETRAN_RO_API_KEY }}
+          FIVETRAN_API_SECRET: ${{ secrets.FIVETRAN_RO_API_SECRET }}
+
+  apply:                    # makes the changes
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: fivetran-sync
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - run: python scripts/reconcile_sync.py --apply
+        env:
+          FIVETRAN_API_KEY: ${{ secrets.FIVETRAN_API_KEY }}
+          FIVETRAN_API_SECRET: ${{ secrets.FIVETRAN_API_SECRET }}

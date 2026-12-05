@@ -1,0 +1,49 @@
+# CONFIG 2: resync the tables listed in config/resync.yml. Manual only, never automatic.
+#   Actions tab > "Resync tables" > Run workflow
+#   Run 1: leave "apply" unticked. This only checks the request (dry run).
+#   Run 2: tick "apply" to start the resync. It waits for approval if the
+#          "fivetran-resync" environment has required reviewers.
+name: Resync tables
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Start the resync (leave unticked for a dry run)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: fivetran-resync
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:                    # always runs first, read-only
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - run: python scripts/resync.py
+        env:
+          FIVETRAN_API_KEY: ${{ secrets.FIVETRAN_RO_API_KEY }}
+          FIVETRAN_API_SECRET: ${{ secrets.FIVETRAN_RO_API_SECRET }}
+
+  apply:
+    needs: check
+    if: inputs.apply
+    runs-on: ubuntu-latest
+    environment: fivetran-resync
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - run: python scripts/resync.py --apply
+        env:
+          FIVETRAN_API_KEY: ${{ secrets.FIVETRAN_API_KEY }}
+          FIVETRAN_API_SECRET: ${{ secrets.FIVETRAN_API_SECRET }}

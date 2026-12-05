@@ -3,3 +3,4 @@
 connection_id: viii_iii
 scope:
   dbo:
+    - customer

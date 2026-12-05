@@ -7,4 +7,4 @@ connections:
     schemas:
       dbo:
         customer: false
-        material: false
+        material: true

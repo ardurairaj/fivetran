@@ -2,3 +2,4 @@
 # "Resync tables" pipeline. A resync is a one-time action, so clear this file after the run.
 connection_id: viii_iii
 scope:
+  dbo:

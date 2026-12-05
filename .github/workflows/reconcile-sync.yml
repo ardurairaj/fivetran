@@ -11,7 +11,7 @@ on:
   pull_request:
     paths: ["config/sync-state.yml", "scripts/**", "tests/**"]
   push:
-    branches: [main]
+    branches: [develop,stage,main]
     paths: ["config/sync-state.yml", "scripts/**"]
 
 concurrency:

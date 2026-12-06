@@ -6,5 +6,5 @@ connections:
     name: azure_sql_db        # label for readable logs only
     schemas:
       dbo:
-        customer: false
-        material: false
+        customer: true
+        material: true

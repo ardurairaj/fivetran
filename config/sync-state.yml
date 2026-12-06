@@ -6,5 +6,12 @@ connections:
     name: azure_sql_db        # label for readable logs only
     schemas:
       dbo:
-        customer: true
-        material: true
+        customer: false
+        material: false
+        
+  - id: tincture_inhabiting
+    name: azure_sql_db        # label for readable logs only
+    schemas:
+      dbo:
+        customer: false
+        material: false

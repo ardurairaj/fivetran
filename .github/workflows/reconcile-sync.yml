@@ -5,7 +5,7 @@
 # Secrets to create (Settings > Secrets and variables > Actions):
 #   Repository secrets:   FIVETRAN_RO_API_KEY, FIVETRAN_RO_API_SECRET   (read-only key, for the plan)
 #   Environment secrets:  FIVETRAN_API_KEY, FIVETRAN_API_SECRET          (write key, in "fivetran-sync")
-name: Reconcile table sync state
+name: Reconcile table sync state 
 
 on:
   pull_request:
